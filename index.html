@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rafael Santana — Desenvolvedor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0a;
+      --bg2:      #111111;
+      --bg3:      #181818;
+      --accent:   #aaff45;
+      --accent2:  #d4ff8a;
+      --text:     #f0f0f0;
+      --muted:    #666;
+      --border:   #222;
+      --font-display: 'Syne', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* CURSOR */
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+      opacity: 0.5;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 4rem;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-badge {
+      font-size: 11px;
+      background: var(--accent);
+      color: #000;
+      padding: 4px 12px;
+      border-radius: 2px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0 4rem;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding-right: 4rem;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.8rem;
+    }
+    .hero-name .line2 { color: var(--accent); display: block; }
+    .hero-desc {
+      font-size: 13px;
+      color: #888;
+      max-width: 440px;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+    .hero-desc strong { color: var(--text); font-weight: 400; }
+    .hero-cta {
+      display: flex; gap: 1rem; align-items: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      padding: 12px 28px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+    .btn-ghost {
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+    .hero-right {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .hero-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 2rem; right: 2rem;
+      height: 2px;
+      background: var(--accent);
+    }
+    .card-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .card-stat {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-stat:last-child { border-bottom: none; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-value.sm {
+      font-size: 1rem;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-weight: 400;
+    }
+
+    /* BG grid decoration */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .bg-glow {
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(170,255,69,0.06) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+      pointer-events: none;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 6rem 4rem;
+      border-top: 1px solid var(--border);
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .section-num {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* STACK */
+    #stack { background: var(--bg); }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .stack-item {
+      background: var(--bg);
+      padding: 2rem 1.8rem;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .stack-item:hover { background: var(--bg2); }
+    .stack-item:hover .stack-icon { color: var(--accent); }
+    .stack-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      transition: color 0.2s;
+    }
+    .stack-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .stack-role {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .stack-tag {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(170,255,69,0.3);
+      padding: 2px 7px;
+    }
+
+    /* PROJETOS */
+    #projetos { background: var(--bg2); }
+    .projects-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .project-item {
+      background: var(--bg2);
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem 2.5rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: background 0.2s;
+      cursor: none;
+    }
+    .project-item:hover { background: var(--bg3); }
+    .project-item:hover .project-arrow { transform: translate(4px, -4px); color: var(--accent); }
+    .project-num {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+    .project-info {}
+    .project-name {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .project-desc { font-size: 12px; color: var(--muted); max-width: 600px; line-height: 1.6; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.8rem; }
+    .tag {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(170,255,69,0.25);
+      padding: 2px 8px;
+    }
+    .project-arrow {
+      font-size: 1.2rem;
+      color: var(--border);
+      transition: all 0.2s;
+    }
+
+    /* EXPERIÊNCIA */
+    #experiencia { background: var(--bg); }
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+    .tl-item {
+      padding-left: 3rem;
+      padding-bottom: 3.5rem;
+      position: relative;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -5px; top: 6px;
+      width: 11px; height: 11px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .tl-item:hover .tl-dot { border-color: var(--accent); background: var(--accent); }
+    .tl-period {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.6rem;
+    }
+    .tl-role {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+    .tl-company {
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .tl-bullets { list-style: none; }
+    .tl-bullets li {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0.25rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+      line-height: 1.7;
+    }
+    .tl-bullets li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 10px;
+    }
+
+    /* CONTATO */
+    #contato { background: var(--bg2); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .contact-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+    .contact-headline span { color: var(--accent); }
+    .contact-sub { font-size: 12px; color: var(--muted); line-height: 1.8; }
+    .contact-links { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 1rem; }
+    .contact-link {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg2);
+      padding: 1.4rem 1.8rem;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      transition: background 0.2s;
+      cursor: none;
+    }
+    .contact-link:hover { background: var(--bg3); }
+    .contact-link:hover .cl-arrow { color: var(--accent); transform: translate(3px,-3px); }
+    .cl-left { display: flex; align-items: center; gap: 1rem; }
+    .cl-icon { color: var(--muted); width: 18px; text-align: center; }
+    .cl-label { font-size: 12px; }
+    .cl-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cl-arrow { transition: all 0.2s; color: var(--border); font-size: 1rem; }
+
+    /* FOOTER */
+    footer {
+      padding: 2rem 4rem;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+    .footer-back {
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .footer-back:hover { color: var(--accent); }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-badge { display: none; }
+      #hero { grid-template-columns: 1fr; padding: 2rem 1.5rem; padding-top: 90px; gap: 3rem; }
+      .hero-left { padding-right: 0; }
+      section { padding: 4rem 1.5rem; }
+      .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .project-item { grid-template-columns: 50px 1fr auto; gap: 1rem; padding: 1.5rem; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">RS<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#experiencia">Experiência</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a href="https://wa.me/5511963408352" target="_blank" class="nav-badge" style="text-decoration:none;">Aberto a propostas ↗</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">Desenvolvedor · Brasil</div>
+    <h1 class="hero-name">
+      Rafael<br>
+      <span class="line2">Santana</span>
+    </h1>
+    <p class="hero-desc">
+      Desenvolvedor com foco em <strong>automação, integrações e sistemas web</strong>.
+      Construo robôs, pipelines e aplicações que resolvem problemas reais de operação.
+      Dev único na <strong>Shilinkert Advogados</strong> — da arquitetura ao deploy.
+    </p>
+    <div class="hero-cta">
+      <a href="#projetos" class="btn-primary">Ver projetos →</a>
+      <a href="https://www.linkedin.com/in/rafael-fernando-santana/" target="_blank" class="btn-ghost">LinkedIn ↗</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-card reveal">
+      <div class="card-label">// overview</div>
+      <div class="card-stat">
+        <span class="stat-label">Experiência</span>
+        <span class="stat-value">3+ anos</span>
+      </div>
+      <div class="card-stat">
+        <span class="stat-label">Stack principal</span>
+        <span class="stat-value sm">Python · n8n · Node.js</span>
+      </div>
+      <div class="card-stat">
+        <span class="stat-label">Banco de dados</span>
+        <span class="stat-value sm">PostgreSQL · MySQL</span>
+      </div>
+      <div class="card-stat">
+        <span class="stat-label">Formação</span>
+        <span class="stat-value sm">ADS — cursando</span>
+      </div>
+      <div class="card-stat">
+        <span class="stat-label">Status</span>
+        <span class="stat-value" style="font-size:1rem; display:flex; align-items:center; gap:8px;">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 8px var(--accent);"></span>
+          Disponível
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Stack</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="stack-grid reveal">
+    <div class="stack-item">
+      <div class="stack-icon">🐍</div>
+      <div class="stack-name">Python</div>
+      <div class="stack-role">Automação · Robôs · Scripts</div>
+      <span class="stack-tag">Principal</span>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">⚡</div>
+      <div class="stack-name">n8n</div>
+      <div class="stack-role">Workflows · Integrações · SaaS</div>
+      <span class="stack-tag">Principal</span>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🐘</div>
+      <div class="stack-name">PostgreSQL</div>
+      <div class="stack-role">Banco relacional · Queries</div>
+      <span class="stack-tag">Principal</span>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🟩</div>
+      <div class="stack-name">Node.js</div>
+      <div class="stack-role">APIs REST · Backend · Webhooks</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">⚛️</div>
+      <div class="stack-name">React</div>
+      <div class="stack-role">SPAs · Dashboards · Frontend</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🔷</div>
+      <div class="stack-name">TypeScript</div>
+      <div class="stack-role">Tipagem · Next.js · Projetos</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🐳</div>
+      <div class="stack-name">Docker</div>
+      <div class="stack-role">Containers · Deploy · Nginx</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🔗</div>
+      <div class="stack-name">APIs & OAuth2</div>
+      <div class="stack-role">Integrações externas · Webhooks</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-icon">🗄️</div>
+      <div class="stack-name">MySQL · Firebird</div>
+      <div class="stack-role">Bancos corporativos · SQL puro</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Projetos</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-list reveal">
+    <div class="project-item">
+      <span class="project-num">001</span>
+      <div class="project-info">
+        <div class="project-name">EPROC Robot</div>
+        <div class="project-desc">Robô Python + Selenium que automatiza consultas de processos jurídicos nos tribunais do RS e SC. Lida com autenticação via certificado digital (Loy Trust), navegação em ambientes protegidos e extração estruturada de dados processuais.</div>
+        <div class="project-tags">
+          <span class="tag">Python</span>
+          <span class="tag">Selenium</span>
+          <span class="tag">Automação jurídica</span>
+          <span class="tag">Cert. digital</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </div>
+
+    <a href="https://github.com/RafaelPK5/Front-End-Chatwoot" target="_blank" class="project-item">
+      <span class="project-num">002</span>
+      <div class="project-info">
+        <div class="project-name">Chatwoot Dashboard</div>
+        <div class="project-desc">Dashboard moderno integrado à API do Chatwoot. Autenticação por role (admin/agente), visualização de conversas em tempo real, gerenciamento de contatos e interface WhatsApp-style.</div>
+        <div class="project-tags">
+          <span class="tag">Next.js 15</span>
+          <span class="tag">TypeScript</span>
+          <span class="tag">Zustand</span>
+          <span class="tag">Tailwind</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    <div class="project-item">
+      <span class="project-num">003</span>
+      <div class="project-info">
+        <div class="project-name">Automações n8n</div>
+        <div class="project-desc">Workflows para validação de WhatsApp via QR code, geração de leads com Apify e integrações com sistemas de cobrança. Desenvolvidos para revenda como produto (R$500–1000/cliente).</div>
+        <div class="project-tags">
+          <span class="tag">n8n</span>
+          <span class="tag">WhatsApp API</span>
+          <span class="tag">Webhooks</span>
+          <span class="tag">Apify</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </div>
+
+    <div class="project-item">
+      <span class="project-num">004</span>
+      <div class="project-info">
+        <div class="project-name">Scheduling SaaS</div>
+        <div class="project-desc">Plataforma de agendamento multi-cliente com backend Node.js funcional. Frontend em desenvolvimento. Arquitetura multi-tenant com regras por carteira e integração de discador via webhook.</div>
+        <div class="project-tags">
+          <span class="tag">Node.js</span>
+          <span class="tag">React</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">Multi-tenant</span>
+          <span class="tag">Em dev</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIÊNCIA -->
+<section id="experiencia">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Experiência</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline reveal">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-period">2024 — Presente</div>
+      <div class="tl-role">Desenvolvedor</div>
+      <div class="tl-company">Shilinkert Advogados</div>
+      <ul class="tl-bullets">
+        <li>Dev único — propriedade total da stack, arquitetura e deploy</li>
+        <li>Sistemas web full stack (React + Node.js + PostgreSQL) em produção</li>
+        <li>Robôs de automação jurídica com Selenium e autenticação por certificado digital</li>
+        <li>Integrações com APIs externas, webhooks e OAuth2</li>
+        <li>Infraestrutura com Docker, Nginx e SSL</li>
+        <li>Automações n8n para cobrança e operação (revendidas como produto)</li>
+      </ul>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-period">2023 — 2024</div>
+      <div class="tl-role">Analista de Planejamento</div>
+      <div class="tl-company">Shilinkert Advogados</div>
+      <ul class="tl-bullets">
+        <li>Análise de fluxos e otimização de processos internos</li>
+        <li>Primeiras automações internas com Python e scripts de SFTP</li>
+        <li>Integração com sistemas de cobrança e discador</li>
+      </ul>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-period">2022 — 2023</div>
+      <div class="tl-role">Control Desk / Estagiário TI</div>
+      <div class="tl-company">Shilinkert Advogados</div>
+      <ul class="tl-bullets">
+        <li>Suporte técnico e operação de sistemas internos</li>
+        <li>Primeiros projetos de desenvolvimento web</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="contact-headline">Vamos<br><span>trabalhar</span><br>juntos.</div>
+      <p class="contact-sub">
+        Aberto a propostas de emprego CLT, PJ ou freela.<br>
+        Inglês intermediário.
+      </p>
+    </div>
+    <div class="reveal">
+      <div class="contact-links">
+        <a href="https://www.linkedin.com/in/rafael-fernando-santana/" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <span class="cl-icon">in</span>
+            <div>
+              <div class="cl-label">LinkedIn</div>
+              <div class="cl-sub">rafael-fernando-santana</div>
+            </div>
+          </div>
+          <span class="cl-arrow">↗</span>
+        </a>
+        <a href="https://github.com/RafaelPK5" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <span class="cl-icon">gh</span>
+            <div>
+              <div class="cl-label">GitHub</div>
+              <div class="cl-sub">RafaelPK5</div>
+            </div>
+          </div>
+          <span class="cl-arrow">↗</span>
+        </a>
+        <a href="https://wa.me/5511963408352" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <span class="cl-icon">wa</span>
+            <div>
+              <div class="cl-label">WhatsApp</div>
+              <div class="cl-sub">+55 11 96340-8352</div>
+            </div>
+          </div>
+          <span class="cl-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-copy">© 2025 Rafael Santana</span>
+  <a href="#hero" class="footer-back">↑ Voltar ao topo</a>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top  = my - 5 + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 18 + 'px';
+    ring.style.top  = ry - 18 + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button, .stack-item, .project-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
